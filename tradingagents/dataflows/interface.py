@@ -1,19 +1,17 @@
-from typing import Annotated, Dict
+from typing import Annotated
 from .reddit_utils import fetch_top_from_category
 from .yfin_utils import *
 from .stockstats_utils import *
 from .googlenews_utils import *
 from .finnhub_utils import get_data_in_range
 from dateutil.relativedelta import relativedelta
-from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
-import json
 import os
 import pandas as pd
 from tqdm import tqdm
 import yfinance as yf
 from openai import OpenAI
-from .config import get_config, set_config, DATA_DIR
+from .config import get_config, DATA_DIR
 
 
 def get_finnhub_news(
@@ -287,7 +285,7 @@ def get_google_news(
     curr_date: Annotated[str, "Curr date in yyyy-mm-dd format"],
     look_back_days: Annotated[int, "how many days to look back"],
 ) -> str:
-    query = query.replace(" ", "+")
+    # URL encoding is handled inside googlenews_utils.getNewsData
 
     start_date = datetime.strptime(curr_date, "%Y-%m-%d")
     before = start_date - relativedelta(days=look_back_days)
