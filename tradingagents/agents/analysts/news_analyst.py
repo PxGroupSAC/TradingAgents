@@ -15,6 +15,7 @@ def create_news_analyst(llm, toolkit):
                 toolkit.get_finnhub_news,
                 toolkit.get_reddit_news,
                 toolkit.get_google_news,
+                toolkit.get_cointelegraph_news,
             ]
 
         system_message = (

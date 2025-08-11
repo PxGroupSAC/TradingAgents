@@ -14,6 +14,8 @@ from tqdm import tqdm
 import yfinance as yf
 from openai import OpenAI
 from .config import get_config, set_config, DATA_DIR
+import requests
+import feedparser
 
 
 def get_finnhub_news(
@@ -735,6 +737,44 @@ def get_stock_news_openai(ticker, curr_date):
     )
 
     return response.output[1].content[0].text
+
+
+def get_cointelegraph_news(symbol: str, limit: int = 5):
+    feed = feedparser.parse(f"https://cointelegraph.com/rss/tag/{symbol.lower()}")
+    headlines = [entry.title for entry in feed.entries[:limit]]
+    news_str = "\n".join(f"- {h}" for h in headlines)
+    return f"## Cointelegraph headlines for {symbol}\n{news_str}"
+
+
+def get_coingecko_market_data(symbol: str):
+    mapping = {"ETH": "ethereum", "BTC": "bitcoin", "BNB": "binancecoin"}
+    coin_id = mapping.get(symbol.upper(), symbol.lower())
+    url = f"https://api.coingecko.com/api/v3/coins/{coin_id}"
+    try:
+        resp = requests.get(url, params={"localization": "false"}, timeout=5)
+        resp.raise_for_status()
+        data = resp.json().get("market_data", {})
+        result = {
+            "market_cap": data.get("market_cap", {}).get("usd"),
+            "volume_24h": data.get("total_volume", {}).get("usd"),
+            "circulating_supply": data.get("circulating_supply"),
+        }
+        return json.dumps(result)
+    except Exception:
+        return ""
+
+
+def get_cryptocompare_sentiment(symbol: str):
+    api_key = os.getenv("CRYPTOCOMPARE_API_KEY")
+    url = f"https://min-api.cryptocompare.com/data/social/coin/latest?symbol={symbol}"
+    headers = {"authorization": f"Apikey {api_key}"} if api_key else {}
+    try:
+        resp = requests.get(url, headers=headers, timeout=5)
+        resp.raise_for_status()
+        data = resp.json()
+        return json.dumps(data.get("Data", {}))
+    except Exception:
+        return ""
 
 
 def get_global_news_openai(curr_date):
