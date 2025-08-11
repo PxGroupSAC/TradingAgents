@@ -417,3 +417,31 @@ class Toolkit:
         )
 
         return openai_fundamentals_results
+
+    @staticmethod
+    @tool
+    def get_cointelegraph_news(
+        symbol: Annotated[str, "Crypto symbol like ETH or BTC"],
+        curr_date: Annotated[str, "Current date in yyyy-mm-dd format"],
+    ) -> str:
+        """Retrieve latest headlines for a cryptocurrency from Cointelegraph."""
+
+        return interface.get_cointelegraph_news(symbol, 5)
+
+    @staticmethod
+    @tool
+    def get_coingecko_market_data(
+        symbol: Annotated[str, "Crypto symbol like ETH or BNB"],
+    ) -> str:
+        """Fetch market data metrics from CoinGecko."""
+
+        return interface.get_coingecko_market_data(symbol)
+
+    @staticmethod
+    @tool
+    def get_cryptocompare_sentiment(
+        symbol: Annotated[str, "Crypto symbol like ETH"],
+    ) -> str:
+        """Retrieve social sentiment data from CryptoCompare."""
+
+        return interface.get_cryptocompare_sentiment(symbol)

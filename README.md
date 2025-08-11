@@ -124,6 +124,16 @@ You will need the OpenAI API for all the agents.
 export OPENAI_API_KEY=$YOUR_OPENAI_API_KEY
 ```
 
+For crypto features, additional keys can be supplied through environment variables:
+```bash
+export BINANCE_API_KEY=$YOUR_BINANCE_KEY
+export BINANCE_API_SECRET=$YOUR_BINANCE_SECRET
+export CRYPTOCOMPARE_API_KEY=$YOUR_CRYPTOCOMPARE_KEY
+```
+Store these secrets in your shell profile or a local `.env` file and **never** commit them to version control.
+
+The provided `CryptoMicroScalper` strategy uses these keys when available. It simulates trades by default; set `simulate=False` to attempt live orders on Binance.
+
 ### CLI Usage
 
 You can also try out the CLI directly by running:
